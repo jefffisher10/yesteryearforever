@@ -129,18 +129,18 @@ paste early prompt script here
 
       <p>I only had to enable PXE in the BIOS boot options of the computer erasing the drives. But the PXE server itself required a DHCP server to communicate over a network, a TFTP server to send files, and an operating system configured specifically for netbooting.</p>
 
-      <p>(Fun aside: I later realized that in addition to sending the operating system, the PXE boot menu could display a boot splash screen while the OS was loading. I took advantage and created my own custom splash screen, which made everything feel even more bespoke and legitimate. I even signed it. It also politely warned users that booting would take approximately 60 seconds — downloading an entire operating system over the network isn't instant, after all.)</p>
+      <p>(Fun aside: I later realized that in addition to sending the operating system, the PXE boot menu could display a boot splash screen while the OS was loading. I took advantage and created my own custom splash screen, which made everything feel even more bespoke and legitimate. It also politely warned users that booting would take about a minute or so — downloading an entire operating system over the network isn't instant, after all.)</p>
 
       <figure>
         <img src="images/shred_splash_thumb.jpg"
              data-full="images/shred_splash.jpg"
-             alt="Custom Shred Drive Wipe PXE boot splash screen, signed 'Made by Jeff'"
+             alt="Custom Shred Drive Wipe PXE boot splash screen"
              class="thumbnail"
              loading="lazy">
-        <figcaption>"Made by Jeff." Bespoke AND legitimate.</figcaption>
+        <figcaption>Shred Drive Wipe Splash Screen</figcaption>
       </figure>
 
-      <p>Again, I used a regular laptop (still running Windows XP, even then!) for the server, with a fantastic little freeware utility called Tftpd32 handling both the DHCP and TFTP duties. But the special operating system itself, well...</p>
+      <p>Again, I used a regular laptop for the server, with an awesome little freeware utility called Tftpd32 handling both the DHCP and TFTP duties. But the special operating system itself, well...</p>
 
       <h3>Finnix</h3>
 
@@ -178,7 +178,7 @@ finnix-build-stage2
 # 4. Boot the new image and turn it into netboot files
 finnix-netboot-server    # "Copy the CE to the initrd instead of NFS?" -&gt; Yes</code></pre>
 
-      <p>My favorite part? The "autorun" that launched my script on every boot was just one line tacked onto the end of <code>/etc/bash.bashrc</code>. Hacky? Absolutely. Did it work? Every single time. From there, I copied the resulting netboot folder to the laptop, swapped in my own boot menu and splash screen, and pointed Tftpd32 at it. Done!</p>
+      <p>The "autorun" that launched my script on every boot was just one line tacked onto the end of <code>/etc/bash.bashrc</code>. Hacky? Absolutely. Did it work? Yup! From there, I copied the resulting netboot folder to the laptop, swapped in my own boot menu and splash screen, and pointed Tftpd32 at it. Done!</p>
 
       <p>Now, armed with a PXE server, data logging experience, automatic backup capabilities, and a customized OS, I was ready to take over the world! Or, erase some hard drives, anyway...</p>
 
@@ -201,7 +201,7 @@ finnix-netboot-server    # "Copy the CE to the initrd instead of NFS?" -&gt; Yes
 
       <p>The critical part that connects all of the hardware, operating system, and utilities together is the custom Bash script I wrote — from scratch. This "software" could have (maybe should have?) been written in something like C++ and compiled into an executable. But like I said, this entire thing started out as a quick way to easily execute a few commands. I just kept adding, and adding, and adding, until it grew to more than 650 lines!</p>
 
-      <p>(Although, I personally love scripts over compiled programs since they're very easy to troubleshoot and edit on the fly. If a bug was found, the code could be quickly changed on demand using any text editor. Well... sort of. Since the script was baked right into the OS image, any change made on a running machine vanished at reboot, so a permanent fix meant remastering the whole image. But testing a fix was still as easy as opening a text editor!)</p>
+      <p>(Personally, I love scripts over compiled programs since they're very easy to troubleshoot and edit on the fly. If a bug was found, the code could be quickly changed on demand using any text editor. Well... sort of. Since the script was baked right into the OS image, any change made on a running machine vanished at reboot, so a permanent fix meant remastering the whole image. But testing a fix was still as easy as opening a text editor!)</p>
 
       <div class="side-by-side">
         <img src="images/shred_drive_list_thumb.jpg" data-full="images/shred_drive_list.jpg" alt="Shred Drive Wipe listing each drive's serial number and power-on hours" class="thumbnail" loading="lazy">
@@ -235,9 +235,8 @@ done</code></pre>
 
       <p>And remember that other in-house tool everyone was waiting on? It was called Obliteration, and when I finally peeked under the hood, it used the exact same <code>shred</code> command I did (left: theirs, right: mine). Great minds, I guess? ;P</p>
 
-      <p>(You can get deep in the weeds regarding sanitization standards, which sanitization process is better or worse, areas of drives the software can or can't access, and even lab-grade forensic recovery techniques like magnetic force microscopy, but again, that was far beyond the scope of this project.)</p>
-
-      <p>(Solid-state drives are the biggest example of areas software can't access. They shuffle data around internally and keep spare memory the operating system can't even see, so overwriting from software can't guarantee every last cell gets wiped. The proper way is the drive's own built-in Secure Erase command — <code>hdparm</code>, anyone? — which never made it into this particular script.)</p>
+      <p>(You can get deep in the weeds regarding sanitization standards, which sanitization process is better or worse, areas of drives the software can or can't access, and even lab-grade forensic recovery techniques like magnetic force microscopy, but again, that was far beyond the scope of this project. 
+	  Solid-state drives are the biggest example of areas software can't access. They shuffle data around internally and keep spare memory the operating system can't even see, so overwriting from software can't guarantee every last cell gets wiped. The proper way is the drive's own built-in Secure Erase command — <code>hdparm</code> — which never made it into this particular script.)</p>
 
       <h3>Trust, but Verify</h3>
 
@@ -264,7 +263,7 @@ diff /SHRED/verify/100M_zero.txt /SHRED/verify/sd"$CHAR".txt &gt; /dev/null</cod
 
       <p>But before anyone was going to trust my homemade wiper with real customer drives, I needed proof that it actually worked. First, I manually spot-checked sectors at the beginning, middle, and end of freshly wiped drives, using <code>dd</code> to grab a chunk and <code>od</code> to display it. Nothing but zeros as far as the eye could see.</p>
 
-      <p>Then I got a little cheeky. I took some brand-new, unwiped drives and ran them through WipeDrive's own verification process — the very software we were replacing. They failed, naturally. Then I wiped them with Shred Drive Wipe and ran them through WipeDrive's verification again. Passed! Zero errors. Having the expensive commercial software vouch for my free homemade one felt pretty darn good.</p>
+      <p>Then I took some brand-new, unwiped drives and ran them through WipeDrive's own verification process — the very software we were replacing. They failed, naturally. Then I wiped them with Shred Drive Wipe and ran them through WipeDrive's verification again. Passed! Zero errors. Having the expensive commercial software vouch for my free homemade one felt pretty darn good.</p>
 
       <div class="gallery">
         <img src="images/shred_wipedrive_before_thumb.jpg" data-full="images/shred_wipedrive_before.jpg" alt="WipeDrive verification failing on unwiped drives" class="thumbnail" loading="lazy">
