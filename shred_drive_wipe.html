@@ -10,7 +10,7 @@
 <body>
 
   <!-- category: making -->
-  <!-- desc: bash, netbooting, and curiosity -->
+  <!-- desc: a homemade netbooting drive wiper -->
 
   <nav id="topnav">
     <div id="topnav-inner">
@@ -35,13 +35,24 @@
 
       <p><strong>Shred Drive Wipe</strong></p>
 
+      <figure>
+        <img src="images/shred_splash_thumb.jpg"
+             data-full="images/shred_splash.jpg"
+             alt="Shred Drive Wipe boot splash screen"
+             class="thumbnail"
+             loading="lazy">
+      </figure>
+
+      <p><strong>tl;dr:</strong> What started as a glorified text file snowballed into a full-blown, netbooting, drive-wiping machine, one tiny experiment at a time. Along the way I fell down a dozen rabbit holes (Linux! PXE! S.M.A.R.T. data! Finnix!), taught myself just enough Bash to be dangerous, and ended up with a homemade system that could wipe 36 drives from a single keyboard. I even snuck Zork into it. This is the story of how a little curiosity and a lot of tinkering turned into something way bigger than I ever planned.</p>
+
+      <hr>
+
       <!-- ============================================================
-           PLACEHOLDER NOTES
-           Every image/code placeholder below is commented out, so the
-           page renders cleanly before you fill anything in. To use one:
-           delete the opening and closing comment markers around it,
-           swap in your filename or code, and you're set.
-           Images: update.py builds the _thumb versions automatically.
+           NOTES
+           - Images: drop the files from shred_images.zip into /images.
+             update.py builds the _thumb versions automatically.
+           - Remaining PLACEHOLDERS are commented out, so the page
+             renders cleanly. Delete the comment markers to use one.
            ============================================================ -->
 
       <p>One of the projects I'm most proud of, ironically, wasn't developed intentionally. What started out as a simple serial number logging "database" (let's be honest: a writable text file) evolved into a complete, enterprise-scale hard drive sanitization solution using custom-built hardware and software. Entire (successful) companies have been built around creating and selling similar solutions, and I created one from scratch, almost accidentally. This isn't to boast, but rather to show that small, incremental steps, even without an intentional direction, can lead to some pretty substantial outcomes.</p>
@@ -108,9 +119,9 @@ paste early prompt script here
 
       <h3>From Cloning to Wiping</h3>
 
-      <p>By this time, a third project fell into my lap that erased hard drives instead of cloning them, but the software license was about to expire, so naturally we were looking for possible (cheaper) alternatives. I knew the <code>dd</code> command could also be used to overwrite data in addition to copying it. The solution could be as simple as changing a couple of lines of my current cloning script to write zeros over the whole darn drive instead of copying actual data. (Technically, certain drive sanitization standards require additional criteria, but we'll get to that.)</p>
+      <p>By this time, a third project fell into my lap that erased hard drives instead of cloning them. The company had been using a commercial wiping program called WipeDrive, but the license had just expired. A temporary stopgap was keeping things limping along until a different in-house tool could be re-tooled for the job, but nobody could say when that would actually happen. So naturally, we needed a (cheaper) alternative, ASAP. I knew the <code>dd</code> command could also be used to overwrite data in addition to copying it. The solution could be as simple as changing a couple of lines of my current cloning script to write zeros over the whole darn drive instead of copying actual data. (Technically, certain drive sanitization standards require additional criteria, but we'll get to that.)</p>
 
-      <p>Since erasing drives is fundamentally riskier than copying them, I decided we needed a more robust and safer system. I played around with bootable USB thumb drives since Linux treats them differently than disk drives. Plus, they're easy to replace if needed. But it still wasn't as elegant as I wanted. Ideally, the system wouldn't even have a bootable drive...</p>
+      <p>Since erasing drives is fundamentally riskier than copying them, I decided we needed a more robust and safer system. I played around with bootable USB thumb drives, which kept the OS completely separate from the drives being wiped. Plus, they're easy to replace if needed. But it still wasn't as elegant as I wanted. Ideally, the system wouldn't even have a bootable drive...</p>
 
       <h3>Enter: Netbooting!</h3>
 
@@ -118,21 +129,18 @@ paste early prompt script here
 
       <p>I only had to enable PXE in the BIOS boot options of the computer erasing the drives. But the PXE server itself required a DHCP server to communicate over a network, a TFTP server to send files, and an operating system configured specifically for netbooting.</p>
 
-      <p>(Fun aside: I later realized that in addition to sending the operating system, PXE would send a boot splash screen that would be displayed while the OS was loading. I took advantage and created my own custom splash screen, which made everything feel even more bespoke and legitimate.)</p>
+      <p>(Fun aside: I later realized that in addition to sending the operating system, the PXE boot menu could display a boot splash screen while the OS was loading. I took advantage and created my own custom splash screen, which made everything feel even more bespoke and legitimate. I even signed it. It also politely warned users that booting would take approximately 60 seconds — downloading an entire operating system over the network isn't instant, after all.)</p>
 
-      <!-- PLACEHOLDER — IMAGE: your custom PXE splash screen (from your draft: splash.png)
-           Centered (no align class) so it gets the spotlight.
       <figure>
-        <img src="images/splash_thumb.png"
-             data-full="images/splash.png"
-             alt="Custom PXE boot splash screen"
+        <img src="images/shred_splash_thumb.jpg"
+             data-full="images/shred_splash.jpg"
+             alt="Custom Shred Drive Wipe PXE boot splash screen, signed 'Made by Jeff'"
              class="thumbnail"
              loading="lazy">
-        <figcaption>The custom splash screen. Bespoke and legitimate.</figcaption>
+        <figcaption>"Made by Jeff." Bespoke AND legitimate.</figcaption>
       </figure>
-      -->
 
-      <p>Again, I used a regular laptop for both the DHCP and TFTP server. But the special operating system itself, well...</p>
+      <p>Again, I used a regular laptop (still running Windows XP, even then!) for the server, with a fantastic little freeware utility called Tftpd32 handling both the DHCP and TFTP duties. But the special operating system itself, well...</p>
 
       <h3>Finnix</h3>
 
@@ -144,25 +152,48 @@ paste early prompt script here
 
       <p>Turns out, not only was Finnix versatile and highly customizable, it could also be "mastered," meaning it could be configured with programs, aliases, customized settings, etc., and saved as a complete package in that exact state. Basically, I could make my own bespoke operating system! This, to me, was where the true magic of Finnix shone. Finnix made it incredibly easy to implement, and the Finnix website had tons of step-by-step guides.</p>
 
-      <!-- PLACEHOLDER — CODE: contents of PXE_Finnix_INFO.txt (from your draft)
-           If it's long, you could link to it instead:
-           <p><a href="PXE_Finnix_INFO.txt">| PXE + Finnix setup notes |</a></p>
-      <pre><code>
-paste PXE_Finnix_INFO.txt here
-      </code></pre>
-      -->
+      <p>For the curious, here's the (heavily abridged) recipe from my old notes. It took three thumb drives, a Windows machine, an Ubuntu machine, and a little patience:</p>
+
+      <pre><code># 1. Boot stock Finnix (version 110) from thumb drive A,
+#    then copy it onto an ext4-formatted thumb drive B to work on
+mkdir -p /srv/finnix/build
+mount /dev/sdbX /srv/finnix/build
+mkdir -p /srv/finnix/build/master /srv/finnix/build/source/FINNIX
+cp -a /cdrom/* /srv/finnix/build/master/
+cp -a /FINNIX/* /srv/finnix/build/source/FINNIX/
+
+# 2. Step inside the copy (chroot) and customize it
+chroot /srv/finnix/build/source/FINNIX /bin/bash -l
+apt-get install atftp
+mkdir -p /SHRED/logs /SHRED/archives /SHRED/verify
+cp /mnt/Shred_Drive_Wipe.sh /SHRED/
+cp /mnt/100M_zero.txt /SHRED/verify/
+echo "/SHRED/Shred_Drive_Wipe.sh" &gt;&gt; /etc/bash.bashrc    # the "autorun"
+exit
+
+# 3. Build the new, customized image
+finnix-build-stage1
+finnix-build-stage2
+
+# 4. Boot the new image and turn it into netboot files
+finnix-netboot-server    # "Copy the CE to the initrd instead of NFS?" -&gt; Yes</code></pre>
+
+      <p>My favorite part? The "autorun" that launched my script on every boot was just one line tacked onto the end of <code>/etc/bash.bashrc</code>. Hacky? Absolutely. Did it work? Every single time. From there, I copied the resulting netboot folder to the laptop, swapped in my own boot menu and splash screen, and pointed Tftpd32 at it. Done!</p>
 
       <p>Now, armed with a PXE server, data logging experience, automatic backup capabilities, and a customized OS, I was ready to take over the world! Or, erase some hard drives, anyway...</p>
 
       <p>I had a single laptop acting as a PXE server that would send the operating system to six different computers, but none of these computers had keyboards or monitors. Instead, I hooked them all up to a KVM (keyboard, video, mouse) switch so the users could easily switch between computers from the same station. Each computer could have up to six drives connected, so, theoretically, a single person could easily erase 36 drives from a single interface. Pretty cool!</p>
 
-      <!-- PLACEHOLDER — IMAGES: the full wiping station (six computers + KVM)
-           Side-by-side pair; add a third/fourth and switch to class="gallery" if you have more.
-      <div class="side-by-side">
-        <img src="images/shred_station_thumb.jpg" data-full="images/shred_station.jpg" alt="The six-computer wiping station" class="thumbnail" loading="lazy">
-        <img src="images/shred_kvm_thumb.jpg" data-full="images/shred_kvm.jpg" alt="KVM switch and single operator station" class="thumbnail" loading="lazy">
-      </div>
-      -->
+      <figure>
+        <img src="images/shred_ten_drives_thumb.jpg"
+             data-full="images/shred_ten_drives.jpg"
+             alt="Ten drives wiping simultaneously on a single test machine"
+             class="thumbnail align-right"
+             loading="lazy">
+        <figcaption>Ten drives, one test motherboard.</figcaption>
+      </figure>
+
+      <p>(I did once hook ten drives up to a single machine while testing a motherboard we were thinking about buying in bulk to replace the others. It handled them just fine, but that plan never panned out.)</p>
 
       <h3>The Script</h3>
 
@@ -170,52 +201,91 @@ paste PXE_Finnix_INFO.txt here
 
       <p>The critical part that connects all of the hardware, operating system, and utilities together is the custom Bash script I wrote — from scratch. This "software" could have (maybe should have?) been written in something like C++ and compiled into an executable. But like I said, this entire thing started out as a quick way to easily execute a few commands. I just kept adding, and adding, and adding, until it grew to more than 650 lines!</p>
 
-      <p>(Although, I personally love scripts over compiled programs since they're very easy to troubleshoot and edit on the fly. If a bug was found, the code could be quickly changed on demand using any text editor.)</p>
+      <p>(Although, I personally love scripts over compiled programs since they're very easy to troubleshoot and edit on the fly. If a bug was found, the code could be quickly changed on demand using any text editor. Well... sort of. Since the script was baked right into the OS image, any change made on a running machine vanished at reboot, so a permanent fix meant remastering the whole image. But testing a fix was still as easy as opening a text editor!)</p>
 
-      <p>Originally, the script would simply list all connected drives and prompt the user to execute the wiping command. But the project's scope grew, adding power-on-hour criteria that would treat some drives differently; some drives would be too old to wipe and reuse. I color-coded them so the users would know which were which at a glance, and added the option of wiping all drives or letting the user choose some and skip others.</p>
+      <div class="side-by-side">
+        <img src="images/shred_drive_list_thumb.jpg" data-full="images/shred_drive_list.jpg" alt="Shred Drive Wipe listing each drive's serial number and power-on hours" class="thumbnail" loading="lazy">
+        <img src="images/shred_drive_menu_thumb.jpg" data-full="images/shred_drive_menu.jpg" alt="Choosing which drives to wipe" class="thumbnail" loading="lazy">
+      </div>
 
-      <!-- PLACEHOLDER — IMAGE: screenshot of the color-coded drive list / selection menu
-      <figure>
-        <img src="images/shred_drive_menu_thumb.png"
-             data-full="images/shred_drive_menu.png"
-             alt="Color-coded drive list showing power-on hours"
-             class="thumbnail"
-             loading="lazy">
-        <figcaption>Color-coded at a glance.</figcaption>
-      </figure>
-      -->
+      <p>Every connected drive, with its serial number and power-on hours, right at boot. Then: wipe them all, or pick and choose.</p>
+
+      <p>Originally, the script would simply list all connected drives and prompt the user to execute the wiping command. But the project's scope grew, adding power-on-hour criteria that would treat some drives differently; some drives would be too old to wipe and reuse. Drives with less than about six months of runtime (4,380 hours) were good to go, drives between six and nine months needed the customer's approval, and anything older failed outright. I color-coded them — green, yellow, and red — so the users would know which were which at a glance, and added the option of wiping all drives or letting the user choose some and skip others.</p>
 
       <p>This was not a trivial thing for a non-programmer like me, by the way. In the code, each drive was assigned to a variable — labeled, essentially — and all the different actions the code performed would use that label, including gathering and displaying drive data, color-coding attributes, erasing the drive itself, and saving log files appropriately, among many other things. While Linux and Bash are crazy-powerful, they also come with a decent learning curve. The possibilities were there as long as you were willing to put in the work.</p>
 
-      <!-- PLACEHOLDER — CODE: the drive-variable assignment / per-drive loop
-      <pre><code>
-paste drive variable / loop snippet here
-      </code></pre>
-      -->
+      <pre><code># walk through every connected drive: sda, sdb, sdc...
+while [ -e "/dev/sd$CHAR" ]; do
+    INT=$((INT+1))
+    SER[$INT]=...    # serial number for this drive
+    POH[$INT]=...    # power-on hours for this drive
+    CHAR=$(echo "$CHAR" | tr "0-9a-z" "1-9a-z_")    # a -&gt; b -&gt; c...
+done</code></pre>
 
-      <p>Another great thing about Linux is that it's open source. It's free. You can do whatever you like with it, and people have made a kajillion free programs and utilities for it. The wiping command itself used the built-in Linux <code>shred</code> utility, which could be configured to write zeros, ones, and/or random characters across as many passes as you'd like — much better than the <code>dd</code> command I originally used. The DoD standard was three passes: zeros, ones, then a random bit pattern (plus a verification pass). All those passes took a lot of time and were more than we needed, so I kept it at a single complete-drive pass, writing all zeros.</p>
+      <p>Another great thing about Linux is that it's open source. It's free. You can do whatever you like with it, and people have made a kajillion free programs and utilities for it. The wiping command itself used the built-in Linux <code>shred</code> utility, which could be configured to overwrite a drive with random data across as many passes as you'd like, plus an optional final pass of zeros — much more purpose-built than the <code>dd</code> command I originally used. The old DoD standard was three passes: zeros, ones, then a random bit pattern (plus a verification pass). All those passes took a lot of time and were more than we needed, so I kept it at a single complete-drive pass, writing all zeros (<code>shred -z -n 0</code>, for the curious).</p>
 
-      <!-- PLACEHOLDER — CODE: your actual shred command line
-      <pre><code>
-paste shred command here
-      </code></pre>
-      -->
+      <pre><code>shred -z -n 0 /dev/sd"$CHAR" &amp;    # zero passes of random data, one final pass of zeros</code></pre>
 
-      <p>(You can get deep in the weeds regarding sanitization standards, which sanitization process is better or worse, areas of drives the software can or can't access, and even X-ray data recovery techniques, but again, that was far beyond the scope of this project.)</p>
+      <p>As it turns out, that was the right call. The government had already moved away from the DoD method in favor of NIST 800-88, which says a single overwrite pass is enough for magnetic hard drives. Multiple passes just take longer.</p>
 
-      <p>I realized pretty early on that a verification step was needed to confirm the data was actually wiped from the drive. Checking the entire drive would literally double the time the whole process took, so I implemented a "quick verification" step, which essentially compared the first and last data chunks of the drive to an all-zero text file. Simple, but effective.</p>
+      <div class="side-by-side">
+        <img src="images/shred_obliteration_command_thumb.jpg" data-full="images/shred_obliteration_command.jpg" alt="The in-house Obliteration tool's shred command" class="thumbnail" loading="lazy">
+        <img src="images/shred_sdw_command_thumb.jpg" data-full="images/shred_sdw_command.jpg" alt="Shred Drive Wipe's shred command" class="thumbnail" loading="lazy">
+      </div>
 
-      <!-- PLACEHOLDER — CODE: the quick verification check
-      <pre><code>
-paste quick verification snippet here
-      </code></pre>
-      -->
+      <p>And remember that other in-house tool everyone was waiting on? It was called Obliteration, and when I finally peeked under the hood, it used the exact same <code>shred</code> command I did (left: theirs, right: mine). Great minds, I guess? ;P</p>
+
+      <p>(You can get deep in the weeds regarding sanitization standards, which sanitization process is better or worse, areas of drives the software can or can't access, and even lab-grade forensic recovery techniques like magnetic force microscopy, but again, that was far beyond the scope of this project.)</p>
+
+      <p>(Solid-state drives are the biggest example of areas software can't access. They shuffle data around internally and keep spare memory the operating system can't even see, so overwriting from software can't guarantee every last cell gets wiped. The proper way is the drive's own built-in Secure Erase command — <code>hdparm</code>, anyone? — which never made it into this particular script.)</p>
+
+      <h3>Trust, but Verify</h3>
+
+      <p>I realized pretty early on that a verification step was needed to confirm the data was actually wiped from the drive. Checking the entire drive would literally double the time the whole process took, so I implemented a "quick verification" step, which dumped the first 100 MB of the drive to a text file (using <code>od</code>) and compared it to a reference text file of all zeros. Simple, but effective. Fun fact: that reference file was only three lines long, since <code>od</code> helpfully collapses repeated lines into a single asterisk.</p>
+
+      <pre><code># dump the first 100 MB of the drive, then compare it to the 'good' zeroed file
+od /dev/sd"$CHAR" -N 100M &gt; /SHRED/verify/sd"$CHAR".txt
+diff /SHRED/verify/100M_zero.txt /SHRED/verify/sd"$CHAR".txt &gt; /dev/null</code></pre>
+
+      <p>And here's the entire reference file:</p>
+
+      <pre><code>0000000 000000 000000 000000 000000 000000 000000 000000 000000
+*
+620000000</code></pre>
+
+      <figure>
+        <img src="images/shred_verify_dd_od_thumb.jpg"
+             data-full="images/shred_verify_dd_od.jpg"
+             alt="Manual dd and od check showing a sector near the end of a wiped drive is all zeros"
+             class="thumbnail align-left"
+             loading="lazy">
+        <figcaption>Zeros as far as the eye can see.</figcaption>
+      </figure>
+
+      <p>But before anyone was going to trust my homemade wiper with real customer drives, I needed proof that it actually worked. First, I manually spot-checked sectors at the beginning, middle, and end of freshly wiped drives, using <code>dd</code> to grab a chunk and <code>od</code> to display it. Nothing but zeros as far as the eye could see.</p>
+
+      <p>Then I got a little cheeky. I took some brand-new, unwiped drives and ran them through WipeDrive's own verification process — the very software we were replacing. They failed, naturally. Then I wiped them with Shred Drive Wipe and ran them through WipeDrive's verification again. Passed! Zero errors. Having the expensive commercial software vouch for my free homemade one felt pretty darn good.</p>
+
+      <div class="gallery">
+        <img src="images/shred_wipedrive_before_thumb.jpg" data-full="images/shred_wipedrive_before.jpg" alt="WipeDrive verification failing on unwiped drives" class="thumbnail" loading="lazy">
+        <img src="images/shred_wipe_complete_thumb.jpg" data-full="images/shred_wipe_complete.jpg" alt="Shred Drive Wipe finishing both drives" class="thumbnail" loading="lazy">
+        <img src="images/shred_wipedrive_after_thumb.jpg" data-full="images/shred_wipedrive_after.jpg" alt="WipeDrive verification passing after Shred Drive Wipe" class="thumbnail" loading="lazy">
+      </div>
+
+      <p>Before, during, and after: WipeDrive fails the fresh drives, Shred Drive Wipe does its thing (about nine hours for this big pair), and WipeDrive gives its blessing.</p>
 
       <p>Another crucial utility was <code>smartctl</code> within the <code>smartmontools</code> package. This would display the S.M.A.R.T. data associated with any drive, like the serial number, model, manufacturer, power-on hours, self-test results, and other critical attributes. Instead of being momentarily displayed onscreen, this important information became the main component of each log file.</p>
 
       <h3>The Logs</h3>
 
       <p>The log file for each drive evolved as the project grew as well. Starting as just a text file with a serial number and timestamp, it grew to include the entire S.M.A.R.T. data output, appended with start/stop times, elapsed time, completion status, and the verification result. The filename was automatically created from the serial number and timestamp, which made organizing and searching them easy and efficient.</p>
+
+      <div class="side-by-side">
+        <img src="images/shred_log_cancelled_thumb.jpg" data-full="images/shred_log_cancelled.jpg" alt="End of a log file showing a cancelled wipe" class="thumbnail" loading="lazy">
+        <img src="images/shred_log_directory_thumb.jpg" data-full="images/shred_log_directory.jpg" alt="Directory of log files named by serial number and date" class="thumbnail" loading="lazy">
+      </div>
+
+      <p>The tail end of a log (that one was cancelled), and a directory full of them, all named by serial number and date.</p>
 
       <!-- PLACEHOLDER — CODE: a sample (sanitized!) log file — trimmed S.M.A.R.T. output + the appended results
       <pre><code>
@@ -225,26 +295,31 @@ paste sample log file here
 
       <p>Quick aside: during testing, I discovered a quirk. Different drive manufacturers have slightly different S.M.A.R.T. data formats, so correctly parsing the data I needed became an entire project practically on its own! Plus, we eventually added solid-state drives to the mix, which added a whole other layer to this conundrum! Again, not easy; it took some fiddling, but I eventually got them all to work.</p>
 
-      <p>I also needed to safely save these important log files, since everything is deleted once the computer is turned off. The script used <code>atftp</code> (Advanced Trivial File Transfer Protocol) to automatically transfer the logs back to the Windows laptop. (Remember the PXE server?) If the transfer failed, the script would alert the user and prompt them to retry manually, allowing crucial troubleshooting time to salvage the log. Files could be manually sent at any time as long as the computer wasn't power cycled. All these logs were automatically organized at the end of the day into directories and subdirectories based on date (year/month/day) with another Windows Scheduled Task rule.</p>
+      <pre><code># SATA drives say "Serial Number"... SAS drives say "Serial number"
+SER[$INT]=$(smartctl -a /dev/sd"$CHAR" | grep -o 'Serial N.*' | cut -c 19-)
+...
+SER[$INT]=$(smartctl -a /dev/sd"$CHAR" | grep -o 'Serial n.*' | cut -c 19-)</code></pre>
 
-      <!-- PLACEHOLDER — CODE: the atftp transfer + retry prompt
-      <pre><code>
-paste atftp transfer snippet here
-      </code></pre>
-      -->
+      <p>I also needed to safely save these important log files, since everything is deleted once the computer is turned off. The script used <code>atftp</code> (an Advanced TFTP client) to automatically transfer the logs back to the Windows laptop. (Remember the PXE server?) In fact, each log was uploaded twice for redundancy: once as soon as its drive finished, and again at the very end before shutting down. If an upload failed, the script would alert the user and let them retry manually, allowing crucial troubleshooting time to salvage the log. Files could be manually sent at any time as long as the computer wasn't power cycled. All these logs were automatically organized at the end of the day into directories and subdirectories based on date (year/month/day) and backed up to a second drive with another Windows Scheduled Task rule.</p>
 
-      <p>Once the shred operation was started and running, the script would display the elapsed time and status of each drive. When finished, it would show whether the wipe completed successfully or failed, whether it passed or failed the quick verification, and whether the log file was saved and automatically transferred (all color-coded, BTW ;P). All of this was a far cry from the original ultra-simple script that lacked any automation, verification, redundancies, or quality-of-life additions.</p>
+      <pre><code>atftp -p -l ${SER[$NUM]}* 10.0.0.10    # upload the log back to the PXE server</code></pre>
 
-      <!-- PLACEHOLDER — IMAGE: the finished-status screen (pass/fail, verification, log transfer)
+      <div class="gallery">
+        <img src="images/shred_running_thumb.jpg" data-full="images/shred_running.jpg" alt="Status screen while three drives are wiping" class="thumbnail" loading="lazy">
+        <img src="images/shred_cancelled_thumb.jpg" data-full="images/shred_cancelled.jpg" alt="Status screen with one drive cancelled and two finished" class="thumbnail" loading="lazy">
+        <img src="images/shred_success_thumb.jpg" data-full="images/shred_success.jpg" alt="Status screen showing a successful wipe of three drives" class="thumbnail" loading="lazy">
+      </div>
+
+      <p>Once the shred operation was started and running, the script would display the elapsed time and status of each drive — complete with animated "Wiping..." dots. Finally, a pinwheel! (Sort of.) A typical drive took about an hour and a half; the big ones could take nine hours or more. The whole operation could also be cancelled at any time with a single keystroke. When finished, it would show whether the wipe completed successfully or failed, whether it passed or failed the quick verification, and whether the log file was saved and automatically transferred (all color-coded, BTW ;P). All of this was a far cry from the original ultra-simple script that lacked any automation, verification, redundancies, or quality-of-life additions.</p>
+
       <figure>
-        <img src="images/shred_status_screen_thumb.png"
-             data-full="images/shred_status_screen.png"
-             alt="Status screen showing wipe, verification, and log transfer results"
+        <img src="images/shred_status_screen_thumb.jpg"
+             data-full="images/shred_status_screen.jpg"
+             alt="Completed status screen showing passed wipes, passed verification, and successful log uploads"
              class="thumbnail"
              loading="lazy">
-        <figcaption>All color-coded, BTW.</figcaption>
+        <figcaption>PASSED! PASSED! Upload successful. All color-coded, BTW.</figcaption>
       </figure>
-      -->
 
       <h3>Looking Back</h3>
 
