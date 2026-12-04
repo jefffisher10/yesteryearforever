@@ -1,15 +1,15 @@
 {
  "heard": true,
- "time": "2026-11-25 18:41:31",
- "calls": 2,
- "best": 0.58,
- "low_khz": 27.2,
- "high_khz": 38.6,
+ "time": "2026-12-03 19:21:48",
+ "calls": 22,
+ "best": 0.78,
+ "low_khz": 24.6,
+ "high_khz": 49.7,
  "guess": "big brown bat",
  "detector": "Eptesicus serotinus",
  "detector_ohio": "big brown bat",
- "image": "/bats/spectrograms/2026-11-25_18-41-22.png",
- "sound": "/bats/sounds/2026-11-25_18-41-22.mp3",
- "total_passes": 102,
- "total_nights": 27
+ "image": "/bats/spectrograms/2026-12-03_19-21-42.png",
+ "sound": "/bats/sounds/2026-12-03_19-21-42.mp3",
+ "total_passes": 104,
+ "total_nights": 28
 }
