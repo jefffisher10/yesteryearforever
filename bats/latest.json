@@ -1,15 +1,15 @@
 {
  "heard": true,
- "time": "2026-12-05 00:20:43",
- "calls": 8,
- "best": 0.69,
- "low_khz": 23.8,
- "high_khz": 31.4,
+ "time": "2026-12-05 19:51:53",
+ "calls": 4,
+ "best": 0.57,
+ "low_khz": 27.2,
+ "high_khz": 41.6,
  "guess": "big brown bat",
- "detector": "Nyctalus leisleri",
- "detector_ohio": "big brown or silver-haired bat",
- "image": "/bats/spectrograms/2026-12-05_00-20-43.png",
- "sound": "/bats/sounds/2026-12-05_00-20-43.mp3",
- "total_passes": 107,
- "total_nights": 29
+ "detector": "Eptesicus serotinus",
+ "detector_ohio": "big brown bat",
+ "image": "/bats/spectrograms/2026-12-05_19-51-43.png",
+ "sound": "/bats/sounds/2026-12-05_19-51-43.mp3",
+ "total_passes": 111,
+ "total_nights": 30
 }
