@@ -36,7 +36,7 @@ EXCLUDED_PAGES = {
     "template.html","index.html","mylinks.html","desiderata.html",
     "first_star.html","green_planet.html","space_index.html",
     "preamble.html","lectures.html","archive.html",
-    "making.html","writing.html","ABOUT.html"
+    "making.html","writing.html","ABOUT.html","just_begin.html"
 }
 
 EXCLUDED_RANDOM = EXCLUDED_PAGES | {
